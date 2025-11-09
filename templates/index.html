@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>IoT Sensor Dashboard (Simulation)</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f5f5f5; text-align: center; margin: 0; padding: 20px; }
+    canvas { background: white; border-radius: 8px; padding: 10px; }
+    h1 { color: #333; }
+  </style>
+</head>
+<body>
+  <h1>🌡️ IoT Sensor Dashboard (Simulated)</h1>
+  <canvas id="sensorChart" width="800" height="400"></canvas>
+
+  <script>
+    const ctx = document.getElementById('sensorChart').getContext('2d');
+    const chart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: [],
+        datasets: [
+          { label: 'Temperature (°C)', data: [], borderColor: 'red', fill: false },
+          { label: 'Humidity (%)', data: [], borderColor: 'blue', fill: false }
+        ]
+      },
+      options: {
+        scales: { y: { beginAtZero: true } },
+        plugins: { legend: { position: 'bottom' } }
+      }
+    });
+
+    async function fetchData() {
+      const res = await fetch('/data');
+      const json = await res.json();
+      const time = new Date(json.timestamp * 1000).toLocaleTimeString();
+
+      chart.data.labels.push(time);
+      chart.data.datasets[0].data.push(json.temperature);
+      chart.data.datasets[1].data.push(json.humidity);
+
+      if (chart.data.labels.length > 15) { // keep chart short
+        chart.data.labels.shift();
+        chart.data.datasets[0].data.shift();
+        chart.data.datasets[1].data.shift();
+      }
+
+      chart.update();
+    }
+
+    setInterval(fetchData, 2000);
+  </script>
+</body>
+</html>
